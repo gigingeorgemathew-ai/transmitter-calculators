@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transmitter Flow Rate Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+        .input-container {
+            margin-bottom: 20px;
+        }
+        .input-field {
+            margin: 10px 0;
+        }
+        input {
+            padding: 5px;
+            width: 100px;
+        }
+        .results-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+        }
+        .table-container {
+            flex: 1;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        .value {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h2>Transmitter Flow Rate Calculator</h2>
+    
+    <div class="input-container">
+        <h3>Differential Pressure Inputs</h3>
+        <div class="input-field">
+            <label for="dpLrv">DP LRV: </label>
+            <input type="number" id="dpLrv" step="any" onchange="calculateValues()">
+        </div>
+        <div class="input-field">
+            <label for="dpUrv">DP URV: </label>
+            <input type="number" id="dpUrv" step="any" onchange="calculateValues()">
+        </div>
+
+        <h3>Flow Rate Inputs</h3>
+        <div class="input-field">
+            <label for="flowLrv">Flow LRV: </label>
+            <input type="number" id="flowLrv" step="any" onchange="calculateValues()">
+        </div>
+        <div class="input-field">
+            <label for="flowUrv">Flow URV: </label>
+            <input type="number" id="flowUrv" step="any" onchange="calculateValues()">
+        </div>
+    </div>
+
+    <div class="results-container">
+        <div class="table-container">
+            <h3>Differential Pressure</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>%</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>0%</td><td class="value" id="dp0"></td></tr>
+                    <tr><td>25%</td><td class="value" id="dp25"></td></tr>
+                    <tr><td>50%</td><td class="value" id="dp50"></td></tr>
+                    <tr><td>75%</td><td class="value" id="dp75"></td></tr>
+                    <tr><td>100%</td><td class="value" id="dp100"></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-container">
+            <h3>Flow Rate</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>%</th>
+                        <th>Value</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>0%</td><td class="value" id="flow0"></td></tr>
+                    <tr><td>25%</td><td class="value" id="flow25"></td></tr>
+                    <tr><td>50%</td><td class="value" id="flow50"></td></tr>
+                    <tr><td>75%</td><td class="value" id="flow75"></td></tr>
+                    <tr><td>100%</td><td class="value" id="flow100"></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function calculateValues() {
+            // Get input values
+            const dpLrv = parseFloat(document.getElementById('dpLrv').value);
+            const dpUrv = parseFloat(document.getElementById('dpUrv').value);
+            const flowLrv = parseFloat(document.getElementById('flowLrv').value);
+            const flowUrv = parseFloat(document.getElementById('flowUrv').value);
+
+            // Check if all inputs are valid
+            if (isNaN(dpLrv) || isNaN(dpUrv) || isNaN(flowLrv) || isNaN(flowUrv)) {
+                clearValues();
+                return;
+            }
+
+            // Calculate Differential Pressure values
+            const dpRange = dpUrv - dpLrv;
+            const dpValues = {
+                0: dpLrv,
+                25: dpLrv + (dpRange * 0.25),
+                50: dpLrv + (dpRange * 0.50),
+                75: dpLrv + (dpRange * 0.75),
+                100: dpUrv
+            };
+
+            // Calculate Flow Rate values (square root relationship)
+            const flowRange = flowUrv - flowLrv;
+            const flowValues = {
+                0: flowLrv,
+                25: flowLrv + (flowRange * Math.sqrt(0.25)),
+                50: flowLrv + (flowRange * Math.sqrt(0.50)),
+                75: flowLrv + (flowRange * Math.sqrt(0.75)),
+                100: flowUrv
+            };
+
+            // Update Differential Pressure display
+            document.getElementById('dp0').textContent = dpValues[0].toFixed(2);
+            document.getElementById('dp25').textContent = dpValues[25].toFixed(2);
+            document.getElementById('dp50').textContent = dpValues[50].toFixed(2);
+            document.getElementById('dp75').textContent = dpValues[75].toFixed(2);
+            document.getElementById('dp100').textContent = dpValues[100].toFixed(2);
+
+            // Update Flow Rate display
+            document.getElementById('flow0').textContent = flowValues[0].toFixed(2);
+            document.getElementById('flow25').textContent = flowValues[25].toFixed(2);
+            document.getElementById('flow50').textContent = flowValues[50].toFixed(2);
+            document.getElementById('flow75').textContent = flowValues[75].toFixed(2);
+            document.getElementById('flow100').textContent = flowValues[100].toFixed(2);
+        }
+
+        function clearValues() {
+            const percentages = [0, 25, 50, 75, 100];
+            percentages.forEach(pct => {
+                document.getElementById(`dp${pct}`).textContent = '';
+                document.getElementById(`flow${pct}`).textContent = '';
+            });
+        }
+    </script>
+</body>
+</html>
